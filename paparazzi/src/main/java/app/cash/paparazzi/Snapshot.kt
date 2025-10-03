@@ -48,15 +48,20 @@ internal fun Snapshot.toFileName(delimiter: String = "_", extension: String): St
   } else {
     ""
   }
-  if (invalidPrintableChars.matchesAnyOf(testName.methodName)) {
-    throw IllegalArgumentException("Generated method name contains invalid characters ('${testName.methodName}')")
+
+  // Sanitize method name to avoid issues of generics like List<String> in method arguments to breaking the file names.
+  val methodName = if (invalidPrintableChars.matchesAnyOf(testName.methodName)) {
+    testName.methodName.sanitizeForFilename()
+  } else {
+    testName.methodName
   }
+
   return buildString {
     append(testName.packageName)
     append(delimiter)
     append(testName.className)
     append(delimiter)
-    append(testName.methodName.replace("\\s".toRegex(), delimiter))
+    append(methodName.replace("\\s".toRegex(), delimiter))
     append(formattedLabel)
     append(".")
     append(extension)
